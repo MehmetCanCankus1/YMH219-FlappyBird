@@ -15,6 +15,7 @@ public class Pipe
 
     public float X { get; private set; }
     public int GapY { get; private set; } // Boşluğun üst kenarının Y konumu
+    public bool Scored { get; set; }      // Bu borudan puan alındı mı?
 
     private readonly int areaHeight; // Zemin hariç oyun alanı yüksekliği
 
@@ -44,6 +45,7 @@ public class Pipe
     public void Reposition(float newX)
     {
         X = newX;
+        Scored = false; // Yeni konumda tekrar puan verilebilir
         RandomizeGap();
     }
 

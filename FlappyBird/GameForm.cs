@@ -13,8 +13,8 @@ public class GameForm : Form
     // Boru ayarları
     private const int PipeCount = 2;      // Ekranda dönen boru sayısı
     private const int PipeSpacing = 230;  // İki boru arasındaki yatay mesafe
-    private const float PipeSpeed = 3f;   // Boruların sola kayma hızı (piksel/kare)
 
+    private readonly GameState state = new();
     private readonly Bird bird;
     private readonly List<Pipe> pipes = new();
     private readonly System.Windows.Forms.Timer gameTimer;
@@ -52,6 +52,14 @@ public class GameForm : Form
         bird.Update();
         bird.ClampTo(0, GameHeight - GroundHeight);
         UpdatePipes();
+        state.UpdateScore(bird, pipes);
+
+        // Çarpışma olduysa oyun döngüsünü durdur
+        if (state.CheckCollision(bird, pipes, GameHeight - GroundHeight))
+        {
+            gameTimer.Stop();
+        }
+
         Invalidate(); // OnPaint'i tetikler
     }
 
@@ -60,7 +68,7 @@ public class GameForm : Form
     {
         foreach (var pipe in pipes)
         {
-            pipe.Move(PipeSpeed);
+            pipe.Move(state.Speed);
         }
 
         foreach (var pipe in pipes)
@@ -76,7 +84,8 @@ public class GameForm : Form
     // Space tuşu ile zıpla
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.KeyCode == Keys.Space)
+        // Oyun bittiyse zıplama çalışmasın
+        if (e.KeyCode == Keys.Space && !state.IsGameOver)
         {
             bird.Jump();
             e.SuppressKeyPress = true;
@@ -104,6 +113,9 @@ public class GameForm : Form
         g.FillRectangle(Brushes.ForestGreen, 0, GameHeight - GroundHeight, GameWidth, 8);
 
         bird.Draw(g);
+
+        // Skor ve Game Over yazısı en üstte
+        state.Draw(g, GameWidth, GameHeight);
     }
 
     // Pencere kapanırken timer'ı temizle
