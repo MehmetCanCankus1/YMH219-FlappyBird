@@ -64,7 +64,7 @@ Bu proje, C# ve Windows Forms kullanarak klasik "zıplayan kuş" türünde basit
 
 ## Ekran Görüntüsü
 
-_Ekran görüntüsü henüz eklenmedi (bkz. Bilinen Sınırlamalar)._
+Mac kullandığım için çalıştırıp ekran görüntüsü alamadım.
 
 <!-- Windows'ta çalıştırıldıktan sonra görüntüyü docs/screenshot.png olarak ekleyip aşağıdaki satırı açın: -->
 <!-- ![Oyun ekranı](docs/screenshot.png) -->
