@@ -10,7 +10,13 @@ public class GameForm : Form
     private const int GameHeight = 600;
     private const int GroundHeight = 60; // Alttaki zemin yüksekliği
 
+    // Boru ayarları
+    private const int PipeCount = 2;      // Ekranda dönen boru sayısı
+    private const int PipeSpacing = 230;  // İki boru arasındaki yatay mesafe
+    private const float PipeSpeed = 3f;   // Boruların sola kayma hızı (piksel/kare)
+
     private readonly Bird bird;
+    private readonly List<Pipe> pipes = new();
     private readonly System.Windows.Forms.Timer gameTimer;
 
     public GameForm()
@@ -26,6 +32,12 @@ public class GameForm : Form
 
         bird = new Bird(80, GameHeight / 2f);
 
+        // Boruları ekranın sağından başlayarak aralıklı yerleştir
+        for (int i = 0; i < PipeCount; i++)
+        {
+            pipes.Add(new Pipe(GameWidth + i * PipeSpacing, GameHeight - GroundHeight));
+        }
+
         // Oyun döngüsü: yaklaşık 60 FPS (16 ms)
         gameTimer = new System.Windows.Forms.Timer { Interval = 16 };
         gameTimer.Tick += GameLoop;
@@ -39,7 +51,26 @@ public class GameForm : Form
     {
         bird.Update();
         bird.ClampTo(0, GameHeight - GroundHeight);
+        UpdatePipes();
         Invalidate(); // OnPaint'i tetikler
+    }
+
+    // Boruları kaydır; ekrandan çıkanı en sağdaki borunun arkasına taşı
+    private void UpdatePipes()
+    {
+        foreach (var pipe in pipes)
+        {
+            pipe.Move(PipeSpeed);
+        }
+
+        foreach (var pipe in pipes)
+        {
+            if (pipe.IsOffScreen)
+            {
+                float rightMost = pipes.Max(p => p.X);
+                pipe.Reposition(rightMost + PipeSpacing);
+            }
+        }
     }
 
     // Space tuşu ile zıpla
@@ -61,6 +92,12 @@ public class GameForm : Form
 
         // Gökyüzü
         g.Clear(Color.SkyBlue);
+
+        // Borular (zeminin arkasında kalsın diye önce çizilir)
+        foreach (var pipe in pipes)
+        {
+            pipe.Draw(g);
+        }
 
         // Zemin
         g.FillRectangle(Brushes.SandyBrown, 0, GameHeight - GroundHeight, GameWidth, GroundHeight);
