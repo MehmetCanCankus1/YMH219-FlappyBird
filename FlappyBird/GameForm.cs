@@ -18,6 +18,7 @@ public class GameForm : Form
     private readonly Bird bird;
     private readonly List<Pipe> pipes = new();
     private readonly System.Windows.Forms.Timer gameTimer;
+    private readonly Button newGameButton;
 
     public GameForm()
     {
@@ -32,18 +33,52 @@ public class GameForm : Form
 
         bird = new Bird(80, GameHeight / 2f);
 
-        // Boruları ekranın sağından başlayarak aralıklı yerleştir
+        // Boruları oluştur (konumları ResetGame içinde ayarlanır)
         for (int i = 0; i < PipeCount; i++)
         {
-            pipes.Add(new Pipe(GameWidth + i * PipeSpacing, GameHeight - GroundHeight));
+            pipes.Add(new Pipe(0, GameHeight - GroundHeight));
         }
+
+        // Oyun bitince görünen "Yeni Oyun" butonu
+        newGameButton = new Button
+        {
+            Text = "Yeni Oyun",
+            Size = new Size(140, 45),
+            Font = new Font("Arial", 14, FontStyle.Bold),
+            BackColor = Color.Gold,
+            FlatStyle = FlatStyle.Flat,
+            Visible = false,
+            TabStop = false
+        };
+        newGameButton.Location = new Point((GameWidth - newGameButton.Width) / 2, GameHeight / 2 + 30);
+        newGameButton.Click += (_, _) => ResetGame();
+        Controls.Add(newGameButton);
 
         // Oyun döngüsü: yaklaşık 60 FPS (16 ms)
         gameTimer = new System.Windows.Forms.Timer { Interval = 16 };
         gameTimer.Tick += GameLoop;
-        gameTimer.Start();
 
         KeyDown += OnKeyDown;
+
+        ResetGame();
+    }
+
+    // Kuşu, boruları ve skoru sıfırlayıp oyunu baştan başlat
+    private void ResetGame()
+    {
+        state.Reset();
+        bird.Reset();
+
+        // Boruları ekranın sağından başlayarak aralıklı yerleştir
+        for (int i = 0; i < pipes.Count; i++)
+        {
+            pipes[i].Reposition(GameWidth + i * PipeSpacing);
+        }
+
+        newGameButton.Visible = false;
+        ActiveControl = null; // Odak butonda kalmasın, Space tuşu forma gelsin
+        gameTimer.Start();
+        Invalidate();
     }
 
     // Her timer tıklamasında çalışır: güncelle + yeniden çiz
@@ -54,10 +89,12 @@ public class GameForm : Form
         UpdatePipes();
         state.UpdateScore(bird, pipes);
 
-        // Çarpışma olduysa oyun döngüsünü durdur
+        // Çarpışma olduysa oyun döngüsünü durdur ve "Yeni Oyun" butonunu göster
         if (state.CheckCollision(bird, pipes, GameHeight - GroundHeight))
         {
             gameTimer.Stop();
+            newGameButton.Visible = true;
+            ActiveControl = null; // Space'e basılı tutarken yanlışlıkla yeniden başlamasın
         }
 
         Invalidate(); // OnPaint'i tetikler
